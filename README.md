@@ -47,4 +47,6 @@ Etter endringer i `src/kjerne` som gir nye ordpar: kjør `node data-build/1b_eks
 
 ## Kilder og lisenser
 
+Koden er lisensiert under MIT (se `LICENSE`). Ordboksdataene har egne vilkår:
+
 `resources/ordbok.db` er avledet av Wiktionary via kaikki.org (CC BY-SA 4.0), Tatoeba (CC BY 2.0 FR) og FrequencyWords (CC BY-SA 4.0). Databasen må deles videre på samme vilkår (CC BY-SA 4.0). Ingen data kommer fra Clarify.
