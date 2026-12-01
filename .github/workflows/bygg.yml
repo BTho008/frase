@@ -1,0 +1,58 @@
+name: Bygg, test og publiser
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  bygg:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, navn: mac, fil: Frase-Mac.dmg }
+          - { os: windows-latest, navn: win, fil: Frase-Windows.exe }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npx electron-builder --${{ matrix.navn }} --publish never
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: "false" }
+      - name: Installer og start (Mac)
+        if: matrix.navn == 'mac'
+        run: |
+          FRASE_FIL="$PWD/ferdig/Frase-Mac.dmg" sh install.sh
+          FRASE_FIL="$PWD/ferdig/Frase-Mac.dmg" sh install.sh   # oppdatering over eksisterende
+          APP=/Applications/Frase.app; [ -d "$APP" ] || APP="$HOME/Applications/Frase.app"
+          node test/rok.mjs "$APP/Contents/MacOS/Frase"
+      - name: Installer og start (Windows PowerShell 5.1)
+        if: matrix.navn == 'win'
+        shell: powershell
+        run: |
+          $env:FRASE_FIL = "$PWD\ferdig\Frase-Windows.exe"
+          .\install.ps1
+          .\install.ps1
+          node test/rok.mjs "$env:LOCALAPPDATA\Programs\Frase\Frase.exe"
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        with: { name: "${{ matrix.navn }}", path: "ferdig/${{ matrix.fil }}", if-no-files-found: error, compression-level: 0 }
+  publiser:
+    needs: bygg
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    concurrency: publiser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: ut, merge-multiple: true }
+      - name: Publiser hvis versjonen i package.json er ny
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V="v$(node -p "require('./package.json').version")"
+          if gh release view "$V" >/dev/null 2>&1; then echo "$V finnes alt. Øk versjonen i package.json for å publisere på nytt."; exit 0; fi
+          cd ut && sha256sum Frase-Mac.dmg Frase-Windows.exe > SHA256SUMS.txt && cat SHA256SUMS.txt
+          gh release create "$V" Frase-Mac.dmg Frase-Windows.exe SHA256SUMS.txt --target "$GITHUB_SHA" --title "Frase ${V#v}" --notes "Mac: last ned Frase-Mac.dmg. Windows: last ned Frase-Windows.exe. Se README for installasjon med én kommando."

@@ -1,0 +1,78 @@
+{
+  "name": "frase",
+  "productName": "Frase",
+  "version": "1.0.0",
+  "description": "Norsk–spansk ordbok som viser hvordan ordet settes inn i en setning",
+  "author": "Frase",
+  "private": true,
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "node dev/server.mjs",
+    "test": "node --test test/grammatikk.test.mjs && node --no-warnings test/sveip.mjs",
+    "bygg:mac": "electron-builder --mac --publish never -c.directories.output=/tmp/frase-bygg && mkdir -p ferdig && cp /tmp/frase-bygg/Frase-Mac.dmg ferdig/",
+    "bygg:win": "electron-builder --win --publish never",
+    "bygg": "npm run bygg:mac && npm run bygg:win"
+  },
+  "build": {
+    "appId": "no.frase.ordbok",
+    "productName": "Frase",
+    "files": [
+      "src/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/ordbok.db",
+        "to": "ordbok.db"
+      }
+    ],
+    "directories": {
+      "output": "ferdig",
+      "buildResources": "build"
+    },
+    "electronLanguages": [
+      "nb",
+      "en",
+      "en-US"
+    ],
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "artifactName": "Frase-Windows.${ext}",
+      "language": "1044"
+    },
+    "dmg": {
+      "artifactName": "Frase-Mac.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  }
+}
