@@ -59,6 +59,6 @@ export function baand(el, s, { kompakt = false, hint = true } = {}) {
   boks.addEventListener('pointerleave', () => lys(null));
   boks.addEventListener('focusin', e => { const t = e.target.closest('.tok'); if (t) lys(t.dataset.k, t); });
   boks.addEventListener('focusout', () => lys(null));
-  requestAnimationFrame(tegn);
+  tegn(); // straks, så båndene ikke blinker inn (og virker også i skjulte vinduer)
   el._ro?.disconnect(); el._ro = new ResizeObserver(() => requestAnimationFrame(tegn)); el._ro.observe(el);
 }

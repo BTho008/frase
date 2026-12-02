@@ -25,7 +25,7 @@ try {
       await til(() => $('h1')?.innerText.replace('å ', '') === ord);
       ut[q] = await til(() => $('.verksted .les [data-si]')?.dataset.si);
     }
-    ut.baand = document.querySelectorAll('.baand path').length;
+    ut.baand = await til(() => document.querySelectorAll('.baand path').length);
     for (const s of ['formuleringer', 'forklar', 'ov', 'innst']) { document.querySelector('[data-side=' + s + ']').click(); await til(() => $('main h1')); }
     return ut; })()`);
   console.log(process.platform, r);
